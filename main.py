@@ -1,17 +1,18 @@
-"""First Floor: Smith Hall v0.11 Alpha 2 — The Empty Classroom.
+"""First Floor: Smith Hall v0.11 Alpha 3 — The Empty Classroom.
 
 Branching narrative layer over the stable v0.7 building geometry.
 """
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
 from building import build
+from navigation_map import FloorMap
 from floorplan import ROOM_114_TRIGGER, ROOM_190_TRIGGER, WEST_TRIGGER, SPAWN
 from pathlib import Path
 
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.11 Alpha 2 — The Empty Classroom'
+window.title = 'First Floor: Smith Hall v0.11 Alpha 3 — The Empty Classroom'
 window.borderless = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -20,7 +21,7 @@ camera.clip_plane_far = 200
 
 subtitle = Text(text='', position=(-.72, -.43), scale=.75,
                 color=color.white, background=True)
-help_text = Text(text='WASD move | Mouse look | E door | Shift run | R restart | F3 debug | M sound | Esc mouse',
+help_text = Text(text='WASD move | Mouse look | E door | Shift run | R restart | F2 map | F3 debug | M sound | Esc mouse',
                  position=(-.72, .45), scale=.60, color=color.black)
 objective_text = Text(text='', position=(-.72, .31), scale=.75,
                       color=color.rgb32(245, 232, 174), background=True)
@@ -67,6 +68,7 @@ def set_objective(message):
 
 
 doors = build(narrate)
+floor_map = FloorMap()
 player = FirstPersonController(position=SPAWN, speed=4.5, enabled=True)
 player.rotation_y = -90
 player.camera_pivot.rotation_x = 0
@@ -135,6 +137,7 @@ def reset_story():
 def update():
     global story_state, visited_west_early, visited_190_early, footstep_clock, footstep_index
 
+    floor_map.update(player)
     player.speed = 7 if held_keys['shift'] else 4.5
     # Footsteps trigger only while the player is moving on the floor.
     moving = any(held_keys[k] for k in ('w', 'a', 's', 'd')) and mouse.locked
@@ -201,6 +204,8 @@ def input(key):
         if ambient_hum: ambient_hum.volume = .12 if sound_enabled else 0
         if elevator_hum and not sound_enabled: elevator_hum.volume = 0
         narrate('Building audio ' + ('enabled.' if sound_enabled else 'muted.'))
+    elif key == 'f2':
+        floor_map.toggle()
     elif key == 'f3':
         debug_enabled = not debug_enabled
     elif key == 'escape':
@@ -209,5 +214,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.11 Alpha 2 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 Alpha 3 loaded:', len(doors), 'interactive doors')
 app.run()

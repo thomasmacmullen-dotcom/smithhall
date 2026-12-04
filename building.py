@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Alpha 2.
+"""First Floor: Smith Hall v0.11 Alpha 3.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
@@ -214,6 +214,9 @@ def build_stairs(x, z, direction, count=9):
         for i in range(count):
             block((x + dx, .17 * (i + 1) + .9, z + direction * i * .32),
                   (.09, .09, .34), rail, collider=None)
+    for dx in (-1.04, 1.04):
+        block((x + dx, h + .9, end), (.09, .09, 1.16), rail, collider=None)
+        block((x + dx, h + .45, end), (.07, .9, .07), rail, collider=None)
     block((x, h + .65, end + direction * .52), (2.1, 1.3, .12), rail)
 
 
@@ -222,7 +225,7 @@ def build_elevator_facade():
     metal = color.rgb32(155, 168, 176)
     dark = color.rgb32(48, 57, 64)
     for x in (36.42, 37.58):
-        block((x, 1.35, 6.78), (1.13, 2.7, .14), metal, collider=None)
+        finish_surface(block((x, 1.35, 6.78), (1.13, 2.7, .14), metal, collider=None), 'metal')
     for x in (35.75, 38.25):
         block((x, 1.4, 6.65), (.15, 2.8, .2), dark, collider=None)
     block((37, 2.82, 6.65), (2.65, .16, .2), dark, collider=None)
@@ -259,7 +262,7 @@ def build_west_wing(narrator, doors):
     floor(-47, -30, -10, -2.5)
     ceiling(-47, -30, -10, -2.5)
     horizontal_door_wall(-47, -30, -2.5,
-                         [('120B', -44), ('120A', -38), ('199E', -32.5)],
+                         [('120B WC', -44), ('120A', -38), ('199E', -32.5)],
                          narrator, doors)
     wall_x(-47, -30, -10)
     for x in (-47, -41, -35, -30):
@@ -384,6 +387,44 @@ def build_hall_atmosphere():
               frame, collider=None)
 
 
+def build_refinements():
+    """Low-poly fixtures; keep the central circulation paths clear."""
+    steel = color.rgb32(145, 155, 160)
+    dark = color.rgb32(45, 60, 65)
+    white = color.rgb32(230, 232, 225)
+    red = color.rgb32(175, 35, 30)
+    # Drinking fountain on an uninterrupted corridor wall.
+    finish_surface(block((0, .68, 2.55), (.65, .9, .55), steel), 'metal')
+    block((0, 1.14, 2.55), (.75, .12, .62), steel)
+    block((0, 1.24, 2.7), (.07, .16, .07), dark, collider=None)
+    # Wall-mounted extinguishers and wayfinding plaques.
+    for x in (-12, 24):
+        block((x, 1.05, -2.65), (.25, .62, .23), red, collider=None)
+        block((x, 1.4, -2.65), (.15, .12, .15), dark, collider=None)
+    sign('WEST / 120', -28, 3)
+    sign('EAST / 190', 26, 3)
+    # Decorative glass entrance facade against the existing exterior wall.
+    for z in (-1.0, 1.0):
+        block((42.77, 1.35, z), (.12, 2.7, 1.85),
+              color.rgb32(90, 130, 150), collider=None)
+        for zz in (z-.9, z+.9):
+            block((42.65, 1.35, zz), (.14, 2.7, .08), steel, collider=None)
+        block((42.61, 1.15, z), (.12, .08, 1.65), steel, collider=None)
+    sign('EXIT', 43, 0, orientation='z')
+    # Provisional restroom in 120B; not a claim about the original blueprint.
+    for x in (-45.6, -43.1):
+        block((x, .4, -9.0), (.62, .8, .7), white)
+        block((x, .78, -8.65), (.65, .12, .85), white)
+        block((x, .95, -9.35), (.65, .6, .28), white)
+    block((-44.4, 1.05, -8.8), (.12, 2.1, 2.0), dark)
+    for x in (-45.7, -43.8):
+        block((x, .78, -4.2), (.85, .16, .65), white)
+        block((x, .4, -4.2), (.22, .7, .22), white)
+        block((x, 1.0, -4.45), (.08, .22, .08), steel, collider=None)
+    block((-44.75, 1.65, -3.8), (2.8, .8, .06),
+          color.rgb32(155, 185, 195), collider=None)
+
+
 def build(narrator):
     """Return every interactive door for main.py."""
     GEOMETRY.clear()
@@ -393,5 +434,6 @@ def build(narrator):
     build_east_lobby(narrator, doors)
     build_room_114()
     build_hall_atmosphere()
-    print(f'Smith Hall v0.11 Alpha 2 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    build_refinements()
+    print(f'Smith Hall v0.11 Alpha 3 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors

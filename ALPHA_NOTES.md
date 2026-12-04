@@ -1,3 +1,3 @@
-# v0.11 Alpha 2
+# v0.11 Alpha 3
 
-Adds visible elevator facade in east lobby, independent east stair entrance, and visible stair flights with rails and blocked landings in both wings. Elevator is decorative; no inter-floor travel. East stair is a short schematic flight due to current enclosure dimensions. Runtime and collision testing remain required. Alpha 1 room geometry is otherwise retained.
+Adds F2 schematic navigation overlay with live player marker, hallway fixtures, provisional restroom in 120B, decorative entrance facade, elevator metal texture, and landing rail details. Existing story and stair geometry retained. Entrance is not traversable, mirrors are stylized, and elevator remains non-operational. Full-height stairs, additional service rooms, elevator arrival audio and exact blueprint refinement deferred. Runtime testing required.
