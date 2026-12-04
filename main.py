@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Alpha 1 — The Empty Classroom.
+"""First Floor: Smith Hall v0.11 Alpha 2 — The Empty Classroom.
 
 Branching narrative layer over the stable v0.7 building geometry.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.11 Alpha 1 — The Empty Classroom'
+window.title = 'First Floor: Smith Hall v0.11 Alpha 2 — The Empty Classroom'
 window.borderless = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -209,5 +209,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.11 Alpha 1 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 Alpha 2 loaded:', len(doors), 'interactive doors')
 app.run()

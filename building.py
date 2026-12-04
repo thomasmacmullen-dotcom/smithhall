@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Alpha 1.
+"""First Floor: Smith Hall v0.11 Alpha 2.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
@@ -195,6 +195,46 @@ def build_main_corridor(narrator, doors):
     horizontal_door_wall(19, 28, 9, [('101A', 23)], narrator, doors)
 
 
+def build_stairs(x, z, direction, count=9):
+    """Visible stair flight, landing and rails; upper access is blocked."""
+    concrete = color.rgb32(155, 155, 150)
+    rail = color.rgb32(90, 98, 105)
+    for i in range(count):
+        h = .17 * (i + 1)
+        step_z = z + direction * i * .32
+        block((x, h / 2, step_z), (2.0, h, .32), concrete)
+        block((x, h + .015, step_z), (2.02, .03, .055), rail, collider=None)
+        if i % 2 == 0:
+            for dx in (-1.04, 1.04):
+                block((x + dx, h + .45, step_z), (.06, .9, .06), rail, collider=None)
+    h = .17 * count
+    end = z + direction * (count * .32 + .42)
+    block((x, h / 2, end), (2.1, h, 1.16), concrete)
+    for dx in (-1.04, 1.04):
+        for i in range(count):
+            block((x + dx, .17 * (i + 1) + .9, z + direction * i * .32),
+                  (.09, .09, .34), rail, collider=None)
+    block((x, h + .65, end + direction * .52), (2.1, 1.3, .12), rail)
+
+
+def build_elevator_facade():
+    """Non-operational elevator facing the main east lobby."""
+    metal = color.rgb32(155, 168, 176)
+    dark = color.rgb32(48, 57, 64)
+    for x in (36.42, 37.58):
+        block((x, 1.35, 6.78), (1.13, 2.7, .14), metal, collider=None)
+    for x in (35.75, 38.25):
+        block((x, 1.4, 6.65), (.15, 2.8, .2), dark, collider=None)
+    block((37, 2.82, 6.65), (2.65, .16, .2), dark, collider=None)
+    block((38.55, 1.25, 6.65), (.24, .46, .12), dark, collider=None)
+    block((38.55, 1.35, 6.57), (.10, .10, .04), color.rgb32(220, 210, 120), collider=None)
+    block((38.55, 1.15, 6.57), (.10, .10, .04), metal, collider=None)
+    sign('ELEVATOR', 37, 7)
+    block((37, 3.23, 6.65), (.42, .22, .1), dark, collider=None)
+    Text(text='1', position=(37, 3.15, 6.58), scale=2,
+         color=color.rgb32(245, 200, 90), billboard=False)
+
+
 def build_west_wing(narrator, doors):
     """Western suite with central Room 120 and a reserved stairwell."""
     floor(-47, -30, -2.5, 2.5, CARPET)
@@ -224,7 +264,7 @@ def build_west_wing(narrator, doors):
     wall_x(-47, -30, -10)
     for x in (-47, -41, -35, -30):
         wall_z(-10, -2.5, x)
-    # Stairwell shell only; vertical travel will be implemented later.
+    build_stairs(-32.5, -5.1, -1)
 
 
 def build_east_lobby(narrator, doors):
@@ -232,21 +272,24 @@ def build_east_lobby(narrator, doors):
     floor(28, 43, -3, 7, CARPET)
     ceiling(28, 43, -3, 7)
     wall_z(3, 7, 28)
-    wall_z(-3, 7, 43)
-    horizontal_door_wall(28, 43, 7, [('199C', 34)], narrator, doors)
+    vertical_door_wall(-3, 7, 43, [('East Stair', 4)], narrator, doors)
+    horizontal_door_wall(28, 43, 7, [('199C', 32)], narrator, doors)
+    build_elevator_facade()
 
     # North-east passage and enclosed elevator/stair access shells.
     floor(28, 43, 7, 11, CARPET)
     ceiling(28, 43, 7, 11)
     wall_x(28, 43, 11)
     wall_z(7, 11, 28)
-    wall_z(7, 11, 43)
     floor(43, 49, 2, 11)
     ceiling(43, 49, 2, 11)
     wall_z(2, 11, 49)
     wall_x(43, 49, 11)
-    vertical_door_wall(7, 11, 43, [('Elevator', 9)], narrator, doors)
-    horizontal_door_wall(43, 49, 6, [('East Stair', 46)], narrator, doors)
+    wall_z(7, 11, 43)
+    wall_x(43, 49, 6)
+    # Independent stair access from the lobby.
+    # The flight runs north within the southern stair enclosure.
+    build_stairs(47.3, 3.0, 1, count=5)
 
     # Room 190 retains the old trigger rectangle and expands eastward.
     floor(28, 43, -16, -3)
@@ -258,7 +301,6 @@ def build_east_lobby(narrator, doors):
     wall_z(-16, -12, 43)
     wall_x(43, 49, -12)
     wall_z(-12, 2, 49)
-    wall_z(-3, 2, 43)
     wall_x(43, 49, 2)
     horizontal_door_wall(28, 43, -3, [('190', 35)], narrator, doors)
     # Open connection between the two portions of Room 190.
@@ -351,5 +393,5 @@ def build(narrator):
     build_east_lobby(narrator, doors)
     build_room_114()
     build_hall_atmosphere()
-    print(f'Smith Hall v0.11 Alpha 1 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    print(f'Smith Hall v0.11 Alpha 2 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors
