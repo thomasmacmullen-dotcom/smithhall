@@ -1,16 +1,17 @@
-"""First Floor: Smith Hall v0.10 — The Empty Classroom.
+"""First Floor: Smith Hall v0.11 Alpha 1 — The Empty Classroom.
 
 Branching narrative layer over the stable v0.7 building geometry.
 """
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
 from building import build
+from floorplan import ROOM_114_TRIGGER, ROOM_190_TRIGGER, WEST_TRIGGER, SPAWN
 from pathlib import Path
 
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.10 — The Empty Classroom'
+window.title = 'First Floor: Smith Hall v0.11 Alpha 1 — The Empty Classroom'
 window.borderless = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -66,7 +67,7 @@ def set_objective(message):
 
 
 doors = build(narrate)
-player = FirstPersonController(position=(35, 0, 0), speed=4.5, enabled=True)
+player = FirstPersonController(position=SPAWN, speed=4.5, enabled=True)
 player.rotation_y = -90
 player.camera_pivot.rotation_x = 0
 player.gravity = 1
@@ -114,7 +115,7 @@ def reset_story():
     ending = None
     visited_west_early = False
     visited_190_early = False
-    player.position = (35, 0, 0)
+    player.position = SPAWN
     player.rotation_y = -90
     player.camera_pivot.rotation_x = 0
     # Restore every door without animations so a restart is deterministic.
@@ -163,9 +164,9 @@ def update():
         return
 
     # Coordinates are based on the room shells in building.py v0.7.
-    in_114 = inside(-29.7, -15.3, -14.7, -4.6)
-    in_190 = inside(28.4, 42.6, -15.7, -4.6)
-    in_west = inside(-46.7, -30.3, -2.2, 2.2)
+    in_114 = inside(*ROOM_114_TRIGGER)
+    in_190 = inside(*ROOM_190_TRIGGER)
+    in_west = inside(*WEST_TRIGGER)
 
     if story_state == 'FIND_114':
         if in_114:
@@ -208,5 +209,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.10 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 Alpha 1 loaded:', len(doors), 'interactive doors')
 app.run()

@@ -1,9 +1,10 @@
-"""First Floor: Smith Hall v0.10.
+"""First Floor: Smith Hall v0.11 Alpha 1.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
 """
 from ursina import Entity, Text, color, load_texture
+from floorplan import NORTH_ROOMS, NORTH_BOUNDS, SOUTH_ROOMS, SOUTH_BOUNDS
 
 WALL_HEIGHT = 3.5
 GEOMETRY = []
@@ -176,89 +177,91 @@ def vertical_door_wall(z1, z2, x, room_positions, narrator, doors):
 
 
 def build_main_corridor(narrator, doors):
-    """199D, with the major rooms to north and south."""
+    """Main corridor and classrooms, with enclosed exterior ends."""
     floor(-30, 28, -3, 3, CARPET)
     ceiling(-30, 28, -3, 3)
-
-    north = [('115', -23), ('107', -8.5), ('105', 3.5),
-             ('105A', 11), ('103', 16.5), ('101', 21.5), ('101A', 26)]
-    south = [('114', -22), ('110', -6.5), ('108', 15)]
-    horizontal_door_wall(-30, 28, 3, north, narrator, doors)
-    horizontal_door_wall(-30, 28, -3, south, narrator, doors)
-
-    # Room shells are intentionally empty for the architecture milestone.
-    north_bounds = [-30, -16, -1, 8, 14, 19, 24, 28]
-    south_bounds = [-30, -15, 2, 28]
-    for a, b in zip(north_bounds, north_bounds[1:]):
-        floor(a, b, 3, 15)
-        ceiling(a, b, 3, 15)
-        wall_x(a, b, 15)
-    for x in north_bounds[1:-1]:
-        wall_z(3, 15, x)
-    for a, b in zip(south_bounds, south_bounds[1:]):
-        floor(a, b, -15, -3)
-        ceiling(a, b, -15, -3)
-        wall_x(a, b, -15)
-    for x in south_bounds[1:-1]:
-        wall_z(-15, -3, x)
-    # The western end remains open into corridor 199E.
+    horizontal_door_wall(-30, 28, 3, NORTH_ROOMS, narrator, doors)
+    horizontal_door_wall(-30, 28, -3, SOUTH_ROOMS, narrator, doors)
+    for bounds, z1, z2 in ((NORTH_BOUNDS, 3, 15),
+                           (SOUTH_BOUNDS, -15, -3)):
+        for a, b in zip(bounds, bounds[1:]):
+            floor(a, b, z1, z2)
+            ceiling(a, b, z1, z2)
+        wall_x(bounds[0], bounds[-1], z2 if z1 > 0 else z1)
+        for x in bounds:
+            wall_z(z1, z2, x)
+    # 105A and 101A are interior adjoining rooms, not corridor doors.
+    horizontal_door_wall(-1, 14, 9, [('105A', 4)], narrator, doors)
+    horizontal_door_wall(19, 28, 9, [('101A', 23)], narrator, doors)
 
 
 def build_west_wing(narrator, doors):
-    """120-series rooms around western passage 199E."""
+    """Western suite with central Room 120 and a reserved stairwell."""
     floor(-47, -30, -2.5, 2.5, CARPET)
     ceiling(-47, -30, -2.5, 2.5)
     wall_z(-2.5, 2.5, -47)
+    # Close the shoulders where the narrower west passage meets 199D.
+    wall_z(-3, -2.5, -30)
+    wall_z(2.5, 3, -30)
 
-    # North and south clusters of smaller rooms.
-    north_bounds = [-47, -41, -35, -30]
-    south_bounds = [-47, -41, -35, -30]
-    north_rooms = [('120D', -44), ('120F', -38), ('120G', -32.5)]
-    south_rooms = [('120B', -44), ('120C', -38), ('120A', -32.5)]
-    horizontal_door_wall(-47, -30, 2.5, north_rooms, narrator, doors)
-    horizontal_door_wall(-47, -30, -2.5, south_rooms, narrator, doors)
-    for a, b in zip(north_bounds, north_bounds[1:]):
-        floor(a, b, 2.5, 10)
-        ceiling(a, b, 2.5, 10)
-        wall_x(a, b, 10)
-        floor(a, b, -10, -2.5)
-        ceiling(a, b, -10, -2.5)
-        wall_x(a, b, -10)
-    for x in north_bounds[1:-1]:
-        wall_z(2.5, 10, x)
-        wall_z(-10, -2.5, x)
+    # Room 120 is a central suite with access to its adjoining rooms.
+    floor(-47, -30, 2.5, 10)
+    ceiling(-47, -30, 2.5, 10)
+    horizontal_door_wall(-47, -30, 2.5, [('120', -38)], narrator, doors)
+    wall_x(-47, -30, 10)
     wall_z(2.5, 10, -47)
-    wall_z(-10, -2.5, -47)
-    # Simplified stairwell marker at the western end.
-    block((-46.5, .12, 0), (.8, .24, 4.2), color.rgb32(120, 126, 132), collider=None)
+    wall_z(2.5, 10, -30)
+    vertical_door_wall(2.5, 10, -41, [('120C', 4.5)], narrator, doors)
+    horizontal_door_wall(-47, -41, 6.5, [('120D', -44)], narrator, doors)
+    horizontal_door_wall(-41, -35, 7, [('120F', -38)], narrator, doors)
+    vertical_door_wall(2.5, 10, -35, [('120G', 5)], narrator, doors)
+
+    floor(-47, -30, -10, -2.5)
+    ceiling(-47, -30, -10, -2.5)
+    horizontal_door_wall(-47, -30, -2.5,
+                         [('120B', -44), ('120A', -38), ('199E', -32.5)],
+                         narrator, doors)
+    wall_x(-47, -30, -10)
+    for x in (-47, -41, -35, -30):
+        wall_z(-10, -2.5, x)
+    # Stairwell shell only; vertical travel will be implemented later.
 
 
 def build_east_lobby(narrator, doors):
-    """East entrance and Room 190 (former 090)."""
+    """East junction, irregular Room 190, and reserved circulation spaces."""
     floor(28, 43, -3, 7, CARPET)
     ceiling(28, 43, -3, 7)
-    wall_x(28, 43, 7)
-    wall_z(-3, 7, 43)
-    # Lobby opens westward into the main corridor at x=28, z=-3..3.
     wall_z(3, 7, 28)
+    wall_z(-3, 7, 43)
+    horizontal_door_wall(28, 43, 7, [('199C', 34)], narrator, doors)
 
-    # Elevator recess on north lobby wall, recognizable but not operational.
-    block((37, 1.35, 6.78), (2.4, 2.7, .18),
-          color.rgb32(115, 139, 159))
-    block((37, 2.95, 6.58), (2.8, .3, .15), TRIM, collider=None)
+    # North-east passage and enclosed elevator/stair access shells.
+    floor(28, 43, 7, 11, CARPET)
+    ceiling(28, 43, 7, 11)
+    wall_x(28, 43, 11)
+    wall_z(7, 11, 28)
+    wall_z(7, 11, 43)
+    floor(43, 49, 2, 11)
+    ceiling(43, 49, 2, 11)
+    wall_z(2, 11, 49)
+    wall_x(43, 49, 11)
+    vertical_door_wall(7, 11, 43, [('Elevator', 9)], narrator, doors)
+    horizontal_door_wall(43, 49, 6, [('East Stair', 46)], narrator, doors)
 
-    # Room 190 takes the large southeast area of the reference plan.
+    # Room 190 retains the old trigger rectangle and expands eastward.
     floor(28, 43, -16, -3)
     ceiling(28, 43, -16, -3)
+    floor(43, 49, -12, 2)
+    ceiling(43, 49, -12, 2)
     wall_x(28, 43, -16)
     wall_z(-16, -3, 28)
-    wall_z(-16, -3, 43)
+    wall_z(-16, -12, 43)
+    wall_x(43, 49, -12)
+    wall_z(-12, 2, 49)
+    wall_z(-3, 2, 43)
+    wall_x(43, 49, 2)
     horizontal_door_wall(28, 43, -3, [('190', 35)], narrator, doors)
-
-    # Simple entrance marker on east exterior wall.
-    block((42.82, 1.4, 2), (.1, 2.8, 2.5),
-          color.rgb32(103, 146, 167), collider=None)
-
+    # Open connection between the two portions of Room 190.
 
 
 def build_room_114():
@@ -348,5 +351,5 @@ def build(narrator):
     build_east_lobby(narrator, doors)
     build_room_114()
     build_hall_atmosphere()
-    print(f'Smith Hall v0.10 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    print(f'Smith Hall v0.11 Alpha 1 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors
