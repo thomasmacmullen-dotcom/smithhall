@@ -1,3 +1,3 @@
-# v0.11 Alpha 3
+# v0.11 Alpha 4
 
-Adds F2 schematic navigation overlay with live player marker, hallway fixtures, provisional restroom in 120B, decorative entrance facade, elevator metal texture, and landing rail details. Existing story and stair geometry retained. Entrance is not traversable, mirrors are stylized, and elevator remains non-operational. Full-height stairs, additional service rooms, elevator arrival audio and exact blueprint refinement deferred. Runtime testing required.
+Furnished offices, classrooms, computer lab, conference room and storage; added entrance alcove details, waiting bench, bins, interactive elevator call with existing chime, map door markers, orientation and objective highlights. Existing stair geometry retained. Blueprint not reverified; no new service shells, functional exterior vestibule or inter-floor travel. Runtime testing required. Existing Alpha 3 checkpoint remains in history.

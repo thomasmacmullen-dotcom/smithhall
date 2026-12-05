@@ -1,10 +1,12 @@
-"""First Floor: Smith Hall v0.11 Alpha 3 — The Empty Classroom.
+"""First Floor: Smith Hall v0.11 Alpha 4 — The Empty Classroom.
 
 Branching narrative layer over the stable v0.7 building geometry.
 """
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
+import building
 from building import build
+from vertical_transport import ElevatorCall
 from navigation_map import FloorMap
 from floorplan import ROOM_114_TRIGGER, ROOM_190_TRIGGER, WEST_TRIGGER, SPAWN
 from pathlib import Path
@@ -12,7 +14,7 @@ from pathlib import Path
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.11 Alpha 3 — The Empty Classroom'
+window.title = 'First Floor: Smith Hall v0.11 Alpha 4 — The Empty Classroom'
 window.borderless = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -68,7 +70,9 @@ def set_objective(message):
 
 
 doors = build(narrate)
-floor_map = FloorMap()
+floor_map = FloorMap(doors)
+elevator = ElevatorCall(building.elevator_lamp, narrate,
+    lambda: ending_sound.play() if sound_enabled and ending_sound else None)
 player = FirstPersonController(position=SPAWN, speed=4.5, enabled=True)
 player.rotation_y = -90
 player.camera_pivot.rotation_x = 0
@@ -113,6 +117,7 @@ def finish_story(route):
 
 def reset_story():
     global story_state, ending, visited_west_early, visited_190_early
+    elevator.reset()
     story_state = 'FIND_114'
     ending = None
     visited_west_early = False
@@ -137,7 +142,7 @@ def reset_story():
 def update():
     global story_state, visited_west_early, visited_190_early, footstep_clock, footstep_index
 
-    floor_map.update(player)
+    floor_map.update(player, story_state)
     player.speed = 7 if held_keys['shift'] else 4.5
     # Footsteps trigger only while the player is moving on the floor.
     moving = any(held_keys[k] for k in ('w', 'a', 's', 'd')) and mouse.locked
@@ -160,6 +165,8 @@ def update():
     door = nearest_door()
     interaction.text = (f'[E] {"Close" if door.is_open else "Open"} Room {door.room}'
                         if door else '')
+    if elevator.near(player):
+        interaction.text = '[E] Call Elevator' if not elevator.pending else 'Elevator requested...'
     debug.text = (f'XYZ: {player.x:.1f}, {player.y:.1f}, {player.z:.1f} '
                   f'| Facing: {player.rotation_y:.0f} | Story: {story_state}') if debug_enabled else ''
 
@@ -193,6 +200,9 @@ def update():
 def input(key):
     global debug_enabled, sound_enabled
     if key == 'e':
+        if elevator.near(player):
+            elevator.call()
+            return
         door = nearest_door()
         if door:
             door.interact()
@@ -214,5 +224,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.11 Alpha 3 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 Alpha 4 loaded:', len(doors), 'interactive doors')
 app.run()

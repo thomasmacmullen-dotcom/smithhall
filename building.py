@@ -1,9 +1,10 @@
-"""First Floor: Smith Hall v0.11 Alpha 3.
+"""First Floor: Smith Hall v0.11 Alpha 4.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
 """
 from ursina import Entity, Text, color, load_texture
+from furniture import furnish
 from floorplan import NORTH_ROOMS, NORTH_BOUNDS, SOUTH_ROOMS, SOUTH_BOUNDS
 
 WALL_HEIGHT = 3.5
@@ -230,7 +231,8 @@ def build_elevator_facade():
         block((x, 1.4, 6.65), (.15, 2.8, .2), dark, collider=None)
     block((37, 2.82, 6.65), (2.65, .16, .2), dark, collider=None)
     block((38.55, 1.25, 6.65), (.24, .46, .12), dark, collider=None)
-    block((38.55, 1.35, 6.57), (.10, .10, .04), color.rgb32(220, 210, 120), collider=None)
+    global elevator_lamp
+    elevator_lamp = block((38.55, 1.35, 6.57), (.10, .10, .04), color.rgb32(130, 140, 145), collider=None)
     block((38.55, 1.15, 6.57), (.10, .10, .04), metal, collider=None)
     sign('ELEVATOR', 37, 7)
     block((37, 3.23, 6.65), (.42, .22, .1), dark, collider=None)
@@ -307,6 +309,7 @@ def build_east_lobby(narrator, doors):
     wall_x(43, 49, 2)
     horizontal_door_wall(28, 43, -3, [('190', 35)], narrator, doors)
     # Open connection between the two portions of Room 190.
+    wall_z(-3, 2, 43) # Separate lobby from conference extension.
 
 
 def build_room_114():
@@ -411,6 +414,11 @@ def build_refinements():
             block((42.65, 1.35, zz), (.14, 2.7, .08), steel, collider=None)
         block((42.61, 1.15, z), (.12, .08, 1.65), steel, collider=None)
     sign('EXIT', 43, 0, orientation='z')
+    block((40.9,.012,0),(3.4,.024,3.8),dark,collider=None)
+    for z in (-1.1,1.1):
+        block((39.3,1.35,z),(.09,2.7,.08),steel,collider=None)
+    block((39.3,2.7,0),(.09,.10,3.4),steel,collider=None)
+    sign('SMITH HALL', 40, 7)
     # Provisional restroom in 120B; not a claim about the original blueprint.
     for x in (-45.6, -43.1):
         block((x, .4, -9.0), (.62, .8, .7), white)
@@ -435,5 +443,6 @@ def build(narrator):
     build_room_114()
     build_hall_atmosphere()
     build_refinements()
-    print(f'Smith Hall v0.11 Alpha 3 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    furnish(block, finish_surface)
+    print(f'Smith Hall v0.11 Alpha 4 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors
