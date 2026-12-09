@@ -1,6 +1,6 @@
-"""First Floor: Smith Hall v0.11 RC1 — The Complete First Floor.
+"""First Floor: Smith Hall v0.11 — The Complete First Floor.
 
-Release candidate based on the verified Beta 2 Hotfix 5 build.
+Stable release based on the verified Beta 2 Hotfix 5 build.
 """
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
@@ -15,7 +15,7 @@ from textwrap import fill
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.11 RC1 — The Complete First Floor'
+window.title = 'First Floor: Smith Hall v0.11 — The Complete First Floor'
 window.borderless = False
 window.fps_counter.enabled = False
 application.development_mode = False
@@ -271,5 +271,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.11 RC1 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 loaded:', len(doors), 'interactive doors')
 app.run()

@@ -1,4 +1,4 @@
-"""Smith Hall v0.11 RC1: schematic first-floor geometry.
+"""Smith Hall v0.11: schematic first-floor geometry.
 
 Coordinates are game units, not surveyed dimensions. Existing story areas
 and Room 114 are retained. X increases east; Z increases north.

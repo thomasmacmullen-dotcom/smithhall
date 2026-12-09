@@ -17,4 +17,4 @@ Test a fresh ZIP extraction on Windows with Python 3.13.7 and Ursina 8.3.0. Do n
 - [ ] Verify restart resets story, doors, map and elevator
 - [ ] Verify acceptable performance and no runtime exceptions
 
-Acceptance pending. Do not merge to main or tag stable until approved.
+RC1 confirmed working locally by the developer; individual checklist results were not recorded. Stable publication authorized.

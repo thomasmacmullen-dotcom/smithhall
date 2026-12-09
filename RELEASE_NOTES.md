@@ -1,6 +1,6 @@
 # First Floor: Smith Hall v0.11 — The Complete First Floor
 
-Draft stable release notes; publication pending RC1 acceptance.
+Stable release notes. RC1 was confirmed working locally; individual checklist results were not recorded.
 
 Explore an expanded university-inspired first floor with 21 interactive doors, furnished classrooms, offices, computer lab, conference room and a schematic navigation map. Follow the narrator to Room 114 and discover two possible endings.
 

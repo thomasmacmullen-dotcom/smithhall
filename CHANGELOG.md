@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.11 RC1 (unreleased)
+## v0.11 (2026-12-09)
 
-Feature freeze; version identifiers and release documentation updated. No intended gameplay changes from 436a09f7498b9876ae6f167b147af808714b7574.
+Stable milestone; version identifiers and release documentation updated. No intended gameplay changes from 436a09f7498b9876ae6f167b147af808714b7574.
 
 ### v0.11 development
 - Alpha 1–4: Expanded first-floor architecture, stair enclosures, elevator facade and call interaction, furnished rooms and schematic map.
