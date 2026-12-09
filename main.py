@@ -10,6 +10,7 @@ from vertical_transport import ElevatorCall
 from navigation_map import FloorMap
 from floorplan import ROOM_114_TRIGGER, ROOM_190_TRIGGER, WEST_TRIGGER, SPAWN
 from pathlib import Path
+from textwrap import fill
 
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
@@ -22,7 +23,7 @@ camera.clip_plane_near = .1
 camera.clip_plane_far = 200
 
 subtitle = Text(text='', position=(-.72, -.43), scale=.75,
-                color=color.white, background=True, wordwrap=95)
+                color=color.white, background=True)
 help_text = Text(text='WASD move | Mouse look | E door | Shift run | R restart | F2 map | F3 debug | M sound | Esc mouse',
                  position=(-.72, .45), scale=.60, color=color.white, background=True)
 objective_text = Text(text='', position=(-.72, .31), scale=.75,
@@ -62,7 +63,7 @@ visited_190_early = False
 
 def narrate(message):
     """Called by both the story and the existing door objects."""
-    subtitle.text = 'NARRATOR: ' + message
+    subtitle.text = fill('NARRATOR: ' + message, width=95, break_long_words=False, break_on_hyphens=False)
 
 
 def set_objective(message):
