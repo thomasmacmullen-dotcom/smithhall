@@ -1,6 +1,8 @@
 # First Floor: Smith Hall
 
-**Stable development milestone: v0.10 | Lighting & Sound**
+**Development release candidate: v0.11 RC1 | The Complete First Floor**
+
+The stable `main` branch remains v0.10 until RC1 is accepted.
 
 First Floor is a retro-style first-person exploration game built in Python with the Ursina engine. Inspired by narrative-driven games such as The Stanley Parable, it combines an ordinary university building with dry humor, unexpected instructions, and player-driven choices.
 
@@ -11,18 +13,20 @@ Welcome to Smith Hall. Your instructions are simple: find Room 114. What happens
 ## Current features
 
 - Navigable university-inspired floor plan with an east lobby, central corridor, and western wing.
-- Interactive sliding doors and a furnished classroom.
+- 21 interactive sliding doors, furnished classrooms, computer lab, offices, storage, restroom and conference room.
 - Low-poly geometry, repeating surface textures, and fluorescent-style fixtures.
 - Text-based narration, objective tracking, and two branching endings.
 - Ambient fluorescent and elevator sounds, footsteps, door sounds, and an ending chime.
-- Restart, audio toggle, and coordinate debugging.
+- Restart, audio toggle, F2 schematic map with objective highlighting, and F3 coordinate debugging.
+- Two accessible stair enclosures and a decorative elevator with call light and arrival chime; no inter-floor travel yet.
+- Door obstruction safeguards and fall recovery.
 
 ## Installation
 
 The development environment used for this project is Windows, Python 3.13.7, and Ursina 8.3.0. Other environments have not been verified. A graphical desktop and a compatible graphics driver are required.
 
 ```bash
-git clone https://github.com/thomasmacmullen-dotcom/smithhall.git
+git clone --branch development https://github.com/thomasmacmullen-dotcom/smithhall.git
 cd smithhall
 python -m venv .venv
 ```
@@ -48,10 +52,11 @@ Run from the repository root. Keep the bundled `textures/` and `sounds/` directo
 | --- | --- |
 | W, A, S, D | Move |
 | Mouse | Look around |
-| E | Open or close a nearby door |
+| E | Open or close a nearby door, or call the elevator |
 | Shift | Run |
 | R | Restart the story |
 | M | Toggle audio |
+| F2 | Toggle schematic floor map |
 | F3 | Toggle debug display |
 | Esc | Toggle mouse capture (subject to engine behavior) |
 
@@ -60,7 +65,14 @@ Run from the repository root. Keep the bundled `textures/` and `sounds/` directo
 ```text
 smithhall/
 ├── main.py          # Player, input, audio, and narrative
-├── building.py      # Geometry, doors, textures, and furniture
+├── building.py      # Geometry, doors and textures
+├── floorplan.py     # Room bounds and narrative triggers
+├── furniture.py     # Room furnishings
+├── navigation_map.py # Schematic map
+├── vertical_transport.py # Elevator call controller
+├── CHANGELOG.md
+├── RELEASE_CHECKLIST.md
+├── RELEASE_NOTES.md
 ├── textures/        # Bundled PNG textures
 ├── sounds/          # Bundled WAV sound effects
 ├── requirements.txt
@@ -78,17 +90,17 @@ smithhall/
 | v0.8 | Branching narrative and two endings |
 | v0.9 | Surface textures |
 | v0.10 | Lighting and sound |
+| v0.11 RC1 | Expanded first floor, map, collision safeguards and visual polish |
 
 ## Release status and testing
 
-v0.10 is the current stable development baseline, not a feature-complete v1.0. The developer confirmed the original v0.10 build works locally. The GitHub asset layout has since been corrected; a fresh-clone runtime test remains recommended.
-
-To smoke-test a fresh installation, enter Room 114, follow the narrator to Room 190, restart with R, then explore the western wing after visiting Room 114. Check door interactions, textures, footsteps, ambient audio, and the M toggle.
+RC1 is a feature-frozen candidate based on Beta 2 Hotfix 5 (commit 436a09f7498b9876ae6f167b147af808714b7574). Local testing reported 24/24 Beta 1 checks and 18/18 Hotfix 5 checks passed. RC1 itself still requires fresh-install regression testing. See RELEASE_CHECKLIST.md.
 
 ## Roadmap
 
-- v0.11: Reactive narration, environmental storytelling, and additional discoveries.
-- Later milestones: More room interiors, narrative branches, improved restart reliability, and automated checks.
+- v0.11: Publish the first-floor edition after RC1 acceptance.
+- v0.12: Planned basement expansion, including IT support and server-room environments.
+- Later: Additional floors and narrative branches.
 - v1.0: A polished, complete playable experience.
 
 ## Assets and licensing

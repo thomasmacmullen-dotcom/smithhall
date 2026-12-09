@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Beta 2.
+"""First Floor: Smith Hall v0.11 RC1.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
@@ -477,5 +477,5 @@ def build(narrator):
     build_hall_atmosphere()
     build_refinements()
     furnish(block, finish_surface)
-    print(f'Smith Hall v0.11 Beta 2 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    print(f'Smith Hall v0.11 RC1 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors
