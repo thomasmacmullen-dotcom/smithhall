@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Alpha 4.
+"""First Floor: Smith Hall v0.11 Beta 1.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
@@ -111,35 +111,44 @@ class Door(Entity):
         self.closed_z = z
         self.busy = False
 
-    def interact(self):
-        if self.busy:
-            return
+    def player_in_opening(self, player):
+        dx, dz = abs(player.x-self.closed_x), abs(player.z-self.closed_z)
+        return (dx < 1.35 and dz < .85) if self.orientation == 'x' else (dx < .85 and dz < 1.35)
+
+    def interact(self, player):
+        if self.busy or (self.is_open and self.player_in_opening(player)):
+            return False
         self.is_open = not self.is_open
         self.busy = True
+        self.progress = 0.0
+        self.collider = None
         if self.is_open:
-            self.collider = None
-            if self.orientation == 'x':
-                self.animate_x(self.closed_x + 2.05, duration=.45)
-            else:
-                self.animate_z(self.closed_z + 2.05, duration=.45)
-            if self.room == '114':
-                self.narrator('Room 114. You have arrived. That was suspiciously easy.')
-            else:
-                self.narrator(f'Room {self.room}. That was not in your instructions.')
+            self.narrator('Room 114. You have arrived. That was suspiciously easy.' if self.room == '114'
+                          else f'Room {self.room}. That was not in your instructions.')
         else:
-            if self.orientation == 'x':
-                self.animate_x(self.closed_x, duration=.45)
-            else:
-                self.animate_z(self.closed_z, duration=.45)
             self.narrator(f'Room {self.room} is closed again.')
-        # Delay the next interaction until the slide finishes.
-        from ursina import invoke
-        invoke(self.finish_slide, delay=.5)
+        return True
 
-    def finish_slide(self):
-        if not self.is_open:
-            self.collider = 'box'
+    def tick(self, dt, player):
+        if not self.busy:
+            return
+        if not self.is_open and self.player_in_opening(player):
+            self.is_open = True
+            self.progress = 1.0-self.progress
+        self.progress = min(1.0, self.progress + dt/.45)
+        offset = 2.05*(self.progress if self.is_open else 1-self.progress)
+        self.x = self.closed_x + (offset if self.orientation == 'x' else 0)
+        self.z = self.closed_z + (offset if self.orientation == 'z' else 0)
+        if self.progress >= 1:
+            self.busy = False
+            self.collider = None if self.is_open else 'box'
+
+    def reset(self):
+        self.is_open = False
         self.busy = False
+        self.progress = 0.0
+        self.x, self.z = self.closed_x, self.closed_z
+        self.collider = 'box'
 
 
 def doorway_on_horizontal_wall(room, x, z, narrator, doors):
@@ -236,8 +245,8 @@ def build_elevator_facade():
     block((38.55, 1.15, 6.57), (.10, .10, .04), metal, collider=None)
     sign('ELEVATOR', 37, 7)
     block((37, 3.23, 6.65), (.42, .22, .1), dark, collider=None)
-    Text(text='1', position=(37, 3.15, 6.58), scale=2,
-         color=color.rgb32(245, 200, 90), billboard=False)
+    Text(parent=GEOMETRY[-1], text='1', position=(0,-.2,-.55), scale=(2.3,5.5),
+         origin=(0,0), color=color.rgb32(245, 200, 90), billboard=False)
 
 
 def build_west_wing(narrator, doors):
@@ -291,6 +300,7 @@ def build_east_lobby(narrator, doors):
     wall_z(2, 11, 49)
     wall_x(43, 49, 11)
     wall_z(7, 11, 43)
+    wall_z(6, 7, 43)
     wall_x(43, 49, 6)
     # Independent stair access from the lobby.
     # The flight runs north within the southern stair enclosure.
@@ -309,7 +319,7 @@ def build_east_lobby(narrator, doors):
     wall_x(43, 49, 2)
     horizontal_door_wall(28, 43, -3, [('190', 35)], narrator, doors)
     # Open connection between the two portions of Room 190.
-    wall_z(-3, 2, 43) # Separate lobby from conference extension.
+    # Lobby wall already separates the conference extension.
 
 
 def build_room_114():
@@ -444,5 +454,5 @@ def build(narrator):
     build_hall_atmosphere()
     build_refinements()
     furnish(block, finish_surface)
-    print(f'Smith Hall v0.11 Alpha 4 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    print(f'Smith Hall v0.11 Beta 1 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors

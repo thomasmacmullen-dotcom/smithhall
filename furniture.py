@@ -26,7 +26,7 @@ def furnish(block, finish):
             block((x+dx,.95,z),(.10,1.9,.42),wood)
         for dx in (-.45,0,.45):
             block((x+dx,.91,z),(.32,.32,.32),beige)
-    for x,z in ((23,6),(17,11),(5,6),(-44,4),(-38,8.6),(-32,7.5)):
+    for x,z in ((23,6),(17,11),(5,6),(-45,4),(-39.5,8.2),(-32,7.5)):
         desk(x,z)
         chair(x,z+1)
         computer(x,z)
@@ -53,8 +53,8 @@ def furnish(block, finish):
             chair(x,z)
     block((35,2.1,-15.8),(5,1.4,.08),beige,collider=None)
     # Waiting bench and waste bins against uninterrupted hallway walls.
-    block((-40,.45,-1.85),(2.1,.16,.65),wood)
+    block((-40,.45,-1.65),(2.1,.16,.65),wood)
     for x in (-40.8,-39.2):
-        block((x,.22,-1.85),(.12,.44,.5),steel)
+        block((x,.22,-1.65),(.12,.44,.5),steel)
     for x,z in ((-17,2.35),(27,-2.35)):
         block((x,.42,z),(.48,.84,.48),steel)

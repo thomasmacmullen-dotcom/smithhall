@@ -51,6 +51,8 @@ class FloorMap:
         self.root.enabled=not self.root.enabled
 
     def update(self,player,story_state):
+        if not self.root.enabled:
+            return
         self.marker.x,self.marker.y=self.project(player.x,player.z)
         self.marker.rotation_z=player.rotation_y
         for label,tiles in self.objectives.items():

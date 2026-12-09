@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Alpha 4 — The Empty Classroom.
+"""First Floor: Smith Hall v0.11 Beta 1 — The Empty Classroom.
 
 Branching narrative layer over the stable v0.7 building geometry.
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.11 Alpha 4 — The Empty Classroom'
+window.title = 'First Floor: Smith Hall v0.11 Beta 1 — The Empty Classroom'
 window.borderless = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -104,6 +104,7 @@ def finish_story(route):
     global story_state, ending
     if story_state == 'ENDING':
         return
+    elevator.reset()
     story_state = 'ENDING'
     ending = route
     if sound_enabled and ending_sound: ending_sound.play()
@@ -127,11 +128,9 @@ def reset_story():
     player.camera_pivot.rotation_x = 0
     # Restore every door without animations so a restart is deterministic.
     for door in doors:
-        door.is_open = False
-        door.busy = False
-        door.x = door.closed_x
-        door.z = door.closed_z
-        door.collider = 'box'
+        door.reset()
+    floor_map.root.enabled = False
+    player.air_time = 0
     set_objective('Find Room 114')
     narrate('Welcome to Smith Hall. Please proceed to Room 114. This should be simple.')
     mouse.locked = True
@@ -142,6 +141,12 @@ def reset_story():
 def update():
     global story_state, visited_west_early, visited_190_early, footstep_clock, footstep_index
 
+    if player.y < -5:
+        player.position = SPAWN
+        player.air_time = 0
+        narrate('Apparently the floor was optional. Let us try that again.')
+    for door in doors:
+        door.tick(time.dt, player)
     floor_map.update(player, story_state)
     player.speed = 7 if held_keys['shift'] else 4.5
     # Footsteps trigger only while the player is moving on the floor.
@@ -165,12 +170,17 @@ def update():
     door = nearest_door()
     interaction.text = (f'[E] {"Close" if door.is_open else "Open"} Room {door.room}'
                         if door else '')
+    if door and door.busy:
+        interaction.text = 'Door moving...'
+    elif door and door.is_open and door.player_in_opening(player):
+        interaction.text = 'Step clear to close door'
     if elevator.near(player):
         interaction.text = '[E] Call Elevator' if not elevator.pending else 'Elevator requested...'
     debug.text = (f'XYZ: {player.x:.1f}, {player.y:.1f}, {player.z:.1f} '
                   f'| Facing: {player.rotation_y:.0f} | Story: {story_state}') if debug_enabled else ''
 
     if story_state == 'ENDING':
+        interaction.text = ''
         return
 
     # Coordinates are based on the room shells in building.py v0.7.
@@ -200,13 +210,15 @@ def update():
 def input(key):
     global debug_enabled, sound_enabled
     if key == 'e':
+        if story_state == 'ENDING':
+            return
         if elevator.near(player):
             elevator.call()
             return
         door = nearest_door()
         if door:
-            door.interact()
-            if sound_enabled and door_sound: door_sound.play()
+            if door.interact(player) and sound_enabled and door_sound:
+                door_sound.play()
     elif key == 'r':
         reset_story()
     elif key == 'm':
@@ -224,5 +236,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.11 Alpha 4 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 Beta 1 loaded:', len(doors), 'interactive doors')
 app.run()

@@ -10,7 +10,7 @@ class ElevatorCall:
         self.generation=0
 
     def near(self, player):
-        return (player.x-37)**2+(player.z-6.4)**2 < 2.4**2
+        return player.z < 6.8 and (player.x-37)**2+(player.z-6.4)**2 < 2.4**2
 
     def call(self):
         if self.pending: return
