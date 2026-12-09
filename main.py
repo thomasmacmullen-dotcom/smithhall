@@ -19,6 +19,10 @@ window.title = 'First Floor: Smith Hall v0.11 Beta 2 — The Empty Classroom'
 window.borderless = False
 window.fps_counter.enabled = False
 application.development_mode = False
+for name in ('entity_counter', 'collider_counter', 'fps_counter'):
+    counter = getattr(window, name, None)
+    if counter is not None:
+        counter.enabled = False
 window.exit_button.enabled = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -31,6 +35,7 @@ help_text = Text(text='WASD move | Mouse look | E door | Shift run | R restart |
                  position=(-.72, .45), scale=.60, color=color.white, background=True)
 objective_text = Text(text='', position=(-.72, .31), scale=.75,
                       color=color.rgb32(245, 232, 174))
+objective_shadow = Text(text='', position=(-.718,.308), scale=.75, color=color.black, z=.01)
 interaction = Text(text='', position=(-.15, -.28), scale=.9, color=color.white)
 debug = Text(text='', position=(-.72, .38), scale=.7, color=color.white)
 # Use plain text for dynamic HUD; avoid separate UI quads.
@@ -89,6 +94,7 @@ def narrate(message):
 
 def set_objective(message):
     refresh_hud(objective_text, 'OBJECTIVE: ' + message)
+    refresh_hud(objective_shadow, 'OBJECTIVE: ' + message)
 
 
 doors = build(narrate)

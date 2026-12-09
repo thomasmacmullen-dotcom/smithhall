@@ -231,22 +231,28 @@ def build_stairs(x, z, direction, count=9):
 
 
 def build_elevator_facade():
-    """Non-operational elevator facing the main east lobby."""
-    metal = color.rgb32(155, 168, 176)
-    dark = color.rgb32(48, 57, 64)
-    for x in (36.42, 37.58):
-        finish_surface(block((x, 1.35, 6.78), (1.13, 2.7, .14), metal, collider=None), 'metal')
-    for x in (35.75, 38.25):
-        block((x, 1.4, 6.65), (.15, 2.8, .2), dark, collider=None)
-    block((37, 2.82, 6.65), (2.65, .16, .2), dark, collider=None)
-    block((38.55, 1.25, 6.65), (.24, .46, .12), dark, collider=None)
+    """Decorative first-floor elevator; call controller remains unchanged."""
     global elevator_lamp
-    elevator_lamp = block((38.55, 1.35, 6.57), (.10, .10, .04), color.rgb32(130, 140, 145), collider=None)
-    block((38.55, 1.15, 6.57), (.10, .10, .04), metal, collider=None)
-    sign('ELEVATOR', 37, 7)
-    block((37, 3.23, 6.65), (.42, .22, .1), dark, collider=None)
-    Text(parent=GEOMETRY[-1], text='1', position=(0,-.2,-.55), scale=(2.3,5.5),
-         origin=(0,0), color=color.rgb32(245, 200, 90), billboard=False)
+    metal = color.rgb32(155,168,176)
+    dark = color.rgb32(48,57,64)
+    block((37,1.35,6.79),(2.28,2.7,.10),dark,collider=None)
+    for x in (36.43,37.57):
+        finish_surface(block((x,1.35,6.68),(1.10,2.7,.12),metal,collider=None),'metal')
+    block((37,1.35,6.61),(.035,2.7,.025),dark,collider=None)
+    for x in (35.80,38.20):
+        block((x,1.4,6.62),(.10,2.8,.18),dark,collider=None)
+    block((37,2.77,6.62),(2.50,.10,.18),dark,collider=None)
+    block((38.55,1.25,6.65),(.28,.48,.12),dark,collider=None)
+    elevator_lamp = block((38.55,1.35,6.57),(.14,.14,.04),metal,collider=None)
+    block((38.55,1.15,6.57),(.14,.14,.04),metal,collider=None)
+    for y, direction in ((1.35,1),(1.15,-1)):
+        for i in range(4):
+            block((38.55,y+direction*(.045-i*.025),6.54),(.025+i*.025,.023,.012),dark,collider=None)
+    sign('ELEVATOR',37,7)
+    block((37,3.30,6.65),(.46,.24,.10),dark,collider=None)
+    # Seven-segment numeral, independent of world-space font rendering.
+    block((37.045,3.35,6.585),(.035,.085,.015),color.rgb32(245,200,90),collider=None)
+    block((37.045,3.25,6.585),(.035,.085,.015),color.rgb32(245,200,90),collider=None)
 
 
 def build_west_wing(narrator, doors):
@@ -432,18 +438,19 @@ def build_refinements():
         block((x, 1.4, -2.65), (.15, .12, .15), dark, collider=None)
     sign('WEST / 120', -28, 3)
     sign('EAST / 190', 26, 3)
-    # Decorative glass entrance facade against the existing exterior wall.
-    for z in (-1.0, 1.0):
-        block((42.77, 1.35, z), (.12, 2.7, 1.85),
-              color.rgb32(90, 130, 150), collider=None)
-        for zz in (z-.9, z+.9):
-            block((42.65, 1.35, zz), (.14, 2.7, .08), steel, collider=None)
-        block((42.61, 1.15, z), (.12, .08, 1.65), steel, collider=None)
-    sign('EXIT', 43, 0, orientation='z')
-    block((40.9,.012,0),(3.4,.024,3.8),dark,collider=None)
-    for z in (-1.1,1.1):
-        block((39.3,1.35,z),(.09,2.7,.08),steel,collider=None)
-    block((39.3,2.7,0),(.09,.10,3.4),steel,collider=None)
+    # Integrated decorative entrance; existing exterior collision wall retained.
+    glass = color.rgb32(105,145,160)
+    for z in (-1.0,1.0):
+        block((42.70,1.35,z),(.12,2.7,1.85),glass,collider=None)
+        for zz in (z-.9,z+.9):
+            block((42.59,1.35,zz),(.14,2.7,.08),steel,collider=None)
+        for y in (.08,1.15,2.65):
+            block((42.58,y,z),(.14,.08,1.85),steel,collider=None)
+        block((42.47,1.15,z+(.55 if z<0 else -.55)),(.12,.07,.42),white,collider=None)
+        # Subtle reflected strips suggest glazing without exposing the sealed wall.
+        block((42.625,1.95,z-.48),(.012,.85,.07),color.rgb32(155,185,195),collider=None)
+    sign('EXIT',43,0,orientation='z')
+    block((41.65,.012,0),(2.0,.024,3.6),dark,collider=None)
     sign('SMITH HALL', 40, 7)
     # Provisional restroom in 120B; not a claim about the original blueprint.
     for x in (-45.6, -43.1):
