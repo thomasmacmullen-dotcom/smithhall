@@ -17,19 +17,32 @@ ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 app = Ursina()
 window.title = 'First Floor: Smith Hall v0.11 Beta 2 — The Empty Classroom'
 window.borderless = False
+window.fps_counter.enabled = False
+window.exit_button.enabled = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
 camera.clip_plane_near = .1
 camera.clip_plane_far = 200
 
-subtitle = Text(text='', position=(-.72, -.43), scale=.75,
-                color=color.white, background=True)
+subtitle = Text(text='', position=(-.72, -.36), scale=.75,
+                color=color.white)
 help_text = Text(text='WASD move | Mouse look | E door | Shift run | R restart | F2 map | F3 debug | M sound | Esc mouse',
                  position=(-.72, .45), scale=.60, color=color.white, background=True)
 objective_text = Text(text='', position=(-.72, .31), scale=.75,
-                      color=color.rgb32(245, 232, 174), background=True)
-interaction = Text(text='', position=(-.15, -.28), scale=.9, color=color.white, background=True)
-debug = Text(text='', position=(-.72, .38), scale=.7, color=color.white, background=True)
+                      color=color.rgb32(245, 232, 174))
+interaction = Text(text='', position=(-.15, -.28), scale=.9, color=color.white)
+debug = Text(text='', position=(-.72, .38), scale=.7, color=color.white)
+# Explicit UI panels do not depend on Text's initial empty-string dimensions.
+def hud_panel(label, width, height):
+    panel = Entity(parent=camera.ui, model='quad', color=color.rgba(15,20,24,205),
+                   position=(label.x + width/2 - .012, label.y - height/2 + .015, .05),
+                   scale=(width,height), enabled=False)
+    return panel
+
+subtitle_panel = hud_panel(subtitle, 1.44, .085)
+objective_panel = hud_panel(objective_text, .85, .05)
+interaction_panel = hud_panel(interaction, .48, .05)
+debug_panel = hud_panel(debug, 1.25, .05)
 debug_enabled = False
 sound_enabled = True
 footstep_clock = 0.0
@@ -74,10 +87,15 @@ visited_190_early = False
 def narrate(message):
     """Called by both the story and the existing door objects."""
     subtitle.text = fill('NARRATOR: ' + message, width=95, break_long_words=False, break_on_hyphens=False)
+    height = .025 + .024 * len(subtitle.text.splitlines())
+    subtitle_panel.scale_y = height
+    subtitle_panel.y = subtitle.y + .015 - height/2
+    subtitle_panel.enabled = bool(message)
 
 
 def set_objective(message):
     objective_text.text = 'OBJECTIVE: ' + message
+    objective_panel.enabled = bool(message)
 
 
 doors = build(narrate)
@@ -88,6 +106,7 @@ player = FirstPersonController(position=SPAWN, speed=4.5, enabled=True)
 player.rotation_y = -90
 player.camera_pivot.rotation_x = 0
 player.gravity = 1
+player.cursor.color = color.rgba(240,240,240,200)
 player.mouse_sensitivity = Vec2(40, 40)
 mouse.locked = True
 mouse.visible = False
@@ -195,6 +214,8 @@ def update():
     debug.text = (f'XYZ: {player.x:.1f}, {player.y:.1f}, {player.z:.1f} '
                   f'| Facing: {player.rotation_y:.0f} | Story: {story_state}') if debug_enabled else ''
 
+    debug_panel.enabled = debug_enabled
+    interaction_panel.enabled = bool(interaction.text) and story_state != 'ENDING'
     if story_state == 'ENDING':
         interaction.text = ''
         return

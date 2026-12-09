@@ -69,23 +69,23 @@ def wall_z(z1, z2, x):
 
 
 def sign(room, x, z, orientation='x'):
-    """Small number plaque facing the corridor; attached text uses local units."""
+    """World-space plaques with unscaled, outward-facing text."""
+    # Ursina text faces local -Z. Put the label beyond the plaque face.
     if orientation == 'x':
-        rotation = 180 if z > 0 else 0
-        plaque = Entity(model='cube', position=(x, 2.99, z + (-.18 if z > 0 else .18)),
-                        rotation_y=rotation, scale=(1.0, .35, .07),
-                        color=color.rgb32(38, 47, 53), double_sided=True)
+        side = -1 if z > 0 else 1
+        px, pz = x, z + side*.19
+        rotation = 0 if side == -1 else 180
     else:
-        rotation = -90 if x > 0 else 90
-        plaque = Entity(model='cube', position=(x + (-.18 if x > 0 else .18), 2.99, z),
-                        rotation_y=rotation, scale=(1.0, .35, .07),
-                        color=color.rgb32(38, 47, 53), double_sided=True)
-    GEOMETRY.append(plaque)
-    # Keep the known v0.5 technique for 3D sign text.
-    label = Text(parent=plaque, text=room, position=(0, -.14, -.55),
-                 rotation_y=180, scale=(2.3, 5.5), origin=(0, 0),
-                 color=color.white, billboard=False)
-    GEOMETRY.append(label)
+        side = -1 if x > 0 else 1
+        px, pz = x + side*.19, z
+        rotation = 90 if side == -1 else -90
+    width = max(1.0, len(room)*.115)
+    anchor = Entity(position=(px,2.99,pz), rotation_y=rotation)
+    plaque = Entity(parent=anchor, model='cube', scale=(width,.35,.07),
+                    color=color.rgb32(38,47,53), collider=None)
+    label = Text(parent=anchor, text=room, position=(0,0,-.055),
+                 scale=7, origin=(0,0), color=color.white, billboard=False)
+    GEOMETRY.extend((anchor,plaque,label))
 
 
 class Door(Entity):
@@ -401,13 +401,19 @@ def build_hall_atmosphere():
         for dy in (-.12,-.04,.04,.12):
             block((x,y+dy,2.71),(.34,.018,.008),frame,collider=None)
 
-    # Low-profile baseboards on safe uninterrupted wall stretches.
-    for x1, x2, z in ((-30, -24.1, 2.78),
-                       (-16, -9.6, 2.78),
-                       (-30, -23.1, -2.78),
-                       (-20.9, -15, -2.78)):
-        block(((x1+x2)/2, .13, z), (x2-x1, .26, .10),
-              frame, collider=None)
+    # Trim follows actual wall spans, leaving every door opening clear.
+    for x1,x2,z,rooms in ((-30,28,3,NORTH_ROOMS),(-30,28,-3,SOUTH_ROOMS),
+                           (-47,-30,2.5,[('120',-38)]),
+                           (-47,-30,-2.5,[('WC',-44),('120A',-38),('199E',-32.5)]),
+                           (28,43,-3,[('190',35)]),(28,43,7,[('199C',32)])):
+        cursor = x1
+        face = z - (.19 if z>0 else -.19)
+        for _,x in sorted(rooms,key=lambda item:item[1]):
+            if x-1>cursor:
+                block(((cursor+x-1)/2,.11,face),(x-1-cursor,.22,.10),frame,collider=None)
+            cursor=x+1
+        if x2>cursor:
+            block(((cursor+x2)/2,.11,face),(x2-cursor,.22,.10),frame,collider=None)
 
 
 def build_refinements():
