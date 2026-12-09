@@ -18,6 +18,7 @@ app = Ursina()
 window.title = 'First Floor: Smith Hall v0.11 Beta 2 — The Empty Classroom'
 window.borderless = False
 window.fps_counter.enabled = False
+application.development_mode = False
 window.exit_button.enabled = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -32,17 +33,14 @@ objective_text = Text(text='', position=(-.72, .31), scale=.75,
                       color=color.rgb32(245, 232, 174))
 interaction = Text(text='', position=(-.15, -.28), scale=.9, color=color.white)
 debug = Text(text='', position=(-.72, .38), scale=.7, color=color.white)
-# Explicit UI panels do not depend on Text's initial empty-string dimensions.
-def hud_panel(label, width, height):
-    panel = Entity(parent=camera.ui, model='quad', color=color.rgba(15,20,24,205),
-                   position=(label.x + width/2 - .012, label.y - height/2 + .015, .05),
-                   scale=(width,height), enabled=False)
-    return panel
+# Use plain text for dynamic HUD; avoid separate UI quads.
+def refresh_hud(label, message):
+    if label.text == message and getattr(label, '_hud_ready', False):
+        return
+    label.text = message
+    label.enabled = bool(message)
+    label._hud_ready = True
 
-subtitle_panel = hud_panel(subtitle, 1.44, .085)
-objective_panel = hud_panel(objective_text, .85, .05)
-interaction_panel = hud_panel(interaction, .48, .05)
-debug_panel = hud_panel(debug, 1.25, .05)
 debug_enabled = False
 sound_enabled = True
 footstep_clock = 0.0
@@ -86,16 +84,11 @@ visited_190_early = False
 
 def narrate(message):
     """Called by both the story and the existing door objects."""
-    subtitle.text = fill('NARRATOR: ' + message, width=95, break_long_words=False, break_on_hyphens=False)
-    height = .025 + .024 * len(subtitle.text.splitlines())
-    subtitle_panel.scale_y = height
-    subtitle_panel.y = subtitle.y + .015 - height/2
-    subtitle_panel.enabled = bool(message)
+    refresh_hud(subtitle, fill('NARRATOR: ' + message, width=95, break_long_words=False, break_on_hyphens=False))
 
 
 def set_objective(message):
-    objective_text.text = 'OBJECTIVE: ' + message
-    objective_panel.enabled = bool(message)
+    refresh_hud(objective_text, 'OBJECTIVE: ' + message)
 
 
 doors = build(narrate)
@@ -214,8 +207,7 @@ def update():
     debug.text = (f'XYZ: {player.x:.1f}, {player.y:.1f}, {player.z:.1f} '
                   f'| Facing: {player.rotation_y:.0f} | Story: {story_state}') if debug_enabled else ''
 
-    debug_panel.enabled = debug_enabled
-    interaction_panel.enabled = bool(interaction.text) and story_state != 'ENDING'
+    interaction.enabled = bool(interaction.text) and story_state != 'ENDING'
     if story_state == 'ENDING':
         interaction.text = ''
         return
