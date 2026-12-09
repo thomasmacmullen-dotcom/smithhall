@@ -38,7 +38,17 @@ footstep_index = 0
 # Audio files are bundled locally. A missing audio device should not prevent play.
 def sound(name, volume=.3, loop=False, autoplay=False):
     try:
-        return Audio(str(ASSET_DIR / name), volume=volume, loop=loop, autoplay=autoplay)
+        path = ASSET_DIR / name
+        if not path.is_file():
+            print('Audio file missing:', path)
+            return None
+        clip = Audio('sounds/' + name, volume=volume, loop=loop, autoplay=False)
+        if getattr(clip, 'volume', None) is None:
+            print('Audio clip unavailable:', name)
+            return None
+        if autoplay:
+            clip.play()
+        return clip
     except Exception as exc:
         print('Audio unavailable:', name, exc)
         return None
@@ -168,7 +178,9 @@ def update():
     if elevator_hum:
         near_elevator = max(0, 1 - ((player.x-37)**2 + (player.z-6)**2)**.5 / 14)
         target_volume = (.025 + .12 * near_elevator) if sound_enabled else 0
-        elevator_hum.volume += (target_volume - elevator_hum.volume) * min(1, time.dt * 5)
+        current_volume = elevator_hum.volume
+        if isinstance(current_volume, (int, float)):
+            elevator_hum.volume = current_volume + (target_volume - current_volume) * min(1, time.dt * 5)
 
     door = nearest_door()
     interaction.text = (f'[E] {"Close" if door.is_open else "Open"} Room {door.room}'
