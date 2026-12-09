@@ -1,6 +1,6 @@
-"""First Floor: Smith Hall v0.11 Beta 1 — The Empty Classroom.
+"""First Floor: Smith Hall v0.11 Beta 2 — The Empty Classroom.
 
-Branching narrative layer over the stable v0.7 building geometry.
+First-floor visual polish over the verified Beta 1 geometry.
 """
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
@@ -14,7 +14,7 @@ from pathlib import Path
 ASSET_DIR = Path(__file__).resolve().parent / "sounds"
 
 app = Ursina()
-window.title = 'First Floor: Smith Hall v0.11 Beta 1 — The Empty Classroom'
+window.title = 'First Floor: Smith Hall v0.11 Beta 2 — The Empty Classroom'
 window.borderless = False
 window.color = color.rgb32(40, 60, 90)
 camera.fov = 90
@@ -22,14 +22,14 @@ camera.clip_plane_near = .1
 camera.clip_plane_far = 200
 
 subtitle = Text(text='', position=(-.72, -.43), scale=.75,
-                color=color.white, background=True)
+                color=color.white, background=True, wordwrap=95)
 help_text = Text(text='WASD move | Mouse look | E door | Shift run | R restart | F2 map | F3 debug | M sound | Esc mouse',
-                 position=(-.72, .45), scale=.60, color=color.black)
+                 position=(-.72, .45), scale=.60, color=color.white, background=True)
 objective_text = Text(text='', position=(-.72, .31), scale=.75,
                       color=color.rgb32(245, 232, 174), background=True)
-interaction = Text(text='', position=(-.15, -.28), scale=1, color=color.white)
-debug = Text(text='', position=(-.72, .38), scale=.7, color=color.black)
-debug_enabled = True
+interaction = Text(text='', position=(-.15, -.28), scale=.9, color=color.white, background=True)
+debug = Text(text='', position=(-.72, .38), scale=.7, color=color.white, background=True)
+debug_enabled = False
 sound_enabled = True
 footstep_clock = 0.0
 footstep_index = 0
@@ -146,7 +146,8 @@ def update():
         player.air_time = 0
         narrate('Apparently the floor was optional. Let us try that again.')
     for door in doors:
-        door.tick(time.dt, player)
+        if door.busy:
+            door.tick(time.dt, player)
     floor_map.update(player, story_state)
     player.speed = 7 if held_keys['shift'] else 4.5
     # Footsteps trigger only while the player is moving on the floor.
@@ -165,7 +166,8 @@ def update():
     # The elevator motor becomes a little more audible in the east lobby.
     if elevator_hum:
         near_elevator = max(0, 1 - ((player.x-37)**2 + (player.z-6)**2)**.5 / 14)
-        elevator_hum.volume = (.025 + .15 * near_elevator) if sound_enabled else 0
+        target_volume = (.025 + .12 * near_elevator) if sound_enabled else 0
+        elevator_hum.volume += (target_volume - elevator_hum.volume) * min(1, time.dt * 5)
 
     door = nearest_door()
     interaction.text = (f'[E] {"Close" if door.is_open else "Open"} Room {door.room}'
@@ -176,6 +178,7 @@ def update():
         interaction.text = 'Step clear to close door'
     if elevator.near(player):
         interaction.text = '[E] Call Elevator' if not elevator.pending else 'Elevator requested...'
+    debug.enabled = debug_enabled
     debug.text = (f'XYZ: {player.x:.1f}, {player.y:.1f}, {player.z:.1f} '
                   f'| Facing: {player.rotation_y:.0f} | Story: {story_state}') if debug_enabled else ''
 
@@ -236,5 +239,5 @@ def input(key):
 
 
 reset_story()
-print('Smith Hall v0.11 Beta 1 loaded:', len(doors), 'interactive doors')
+print('Smith Hall v0.11 Beta 2 loaded:', len(doors), 'interactive doors')
 app.run()

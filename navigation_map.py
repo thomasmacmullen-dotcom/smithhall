@@ -22,6 +22,7 @@ class FloorMap:
             (-35,-30,-10,-2.5,'199E'),(28,43,7,11,'199C'),
             (43,49,2,6,'STAIR'),(43,49,6,11,'CORE')]
         self.objectives = {}
+        self.last_story_state = None
         for a,b,c,d,label in self.rooms:
             x,y=self.project((a+b)/2,(c+d)/2)
             tile = Entity(parent=self.root, model='quad', position=(x,y,.04),
@@ -30,7 +31,7 @@ class FloorMap:
             if label in ('114','190'):
                 self.objectives.setdefault(label, []).append(tile)
             Text(parent=self.root,text=label,position=(x,y,0),
-                 origin=(0,0),scale=.48,color=color.white)
+                 origin=(0,0),scale=.52,color=color.white)
         for door in doors:
             x,y=self.project(door.closed_x,door.closed_z)
             Entity(parent=self.root,model='quad',position=(x,y,-.02),
@@ -40,7 +41,7 @@ class FloorMap:
         self.marker=Entity(parent=self.root,model='quad',
                            scale=(.012,.012),color=color.yellow,z=-.05)
         Entity(parent=self.marker,model='quad',position=(0,.8,-.01),scale=(.28,1.2),color=color.yellow)
-        Text(parent=self.root,text='Yellow = you | North is up | schematic',
+        Text(parent=self.root,text='Yellow = you | Gold = objective | North is up',
              position=(-.39,-.20),scale=.65)
 
     @staticmethod
@@ -55,6 +56,9 @@ class FloorMap:
             return
         self.marker.x,self.marker.y=self.project(player.x,player.z)
         self.marker.rotation_z=player.rotation_y
+        if story_state == self.last_story_state:
+            return
+        self.last_story_state = story_state
         for label,tiles in self.objectives.items():
             active=(label=='114' and story_state=='FIND_114') or (label=='190' and story_state=='GO_TO_190')
             for tile in tiles:

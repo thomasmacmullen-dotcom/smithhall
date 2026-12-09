@@ -1,12 +1,3 @@
-# v0.11 Beta 1
+# v0.11 Beta 2
 
-Feature freeze. Door motion is now driven by frame updates rather than delayed callbacks; closing is blocked or reversed when the player occupies the opening. Restart resets doors and elevator, closes the map, and clears air time. Fall recovery returns the player to spawn without resetting the story. Elevator interaction is restricted to the lobby side and pending calls are cancelled at an ending. The elevator indicator is attached to its world-space panel. Removed redundant wall, adjusted furniture and closed a small east-core boundary. Hidden map skips updates.
-
-## Manual regression
-- Visit all named rooms, including 120C/120F, 190 extension and both stair enclosures.
-- Open/close doors repeatedly; stand in opening during closing; restart mid-slide.
-- Call elevator, restart before chime, approach from rear passage.
-- Verify map orientation and objective, both endings, audio mute, performance.
-- Verify no unintended exterior escape; stairs remain blocked at upper landing.
-
-No runtime or collision simulation performed. Existing schematic and stair geometry retained.
+Baseline: Beta 1 commit cfb182922042e8039f011834dea1b71c4b71b586; user reported all 24 regression tests passed. Beta 2 adds static fluorescent fixtures, bulletin-board print details, CRT screen tint and status lights, conference agenda and clock, higher-contrast HUD, wrapped subtitles, debug off by default, smoother elevator ambient volume, and cached map objective colors. Only busy doors are ticked. Existing colliders, room layout, door logic and story triggers retained. No measured FPS improvement claimed. No new texture assets, dynamic lights, or floor transitions. Runtime regression required.

@@ -1,4 +1,4 @@
-"""First Floor: Smith Hall v0.11 Beta 1.
+"""First Floor: Smith Hall v0.11 Beta 2.
 
 Approximate navigable interpretation of the supplied first-floor plan.
 X increases east; Z increases north. Measurements are game units.
@@ -375,6 +375,11 @@ def build_hall_atmosphere():
         block((x, 3.43, z), (2.4, .08, .7), frame, collider=None)
         block((x, 3.37, z), (2.2, .035, .54), fixture, collider=None)
 
+    # Additional room fixtures use the same inexpensive static geometry.
+    for x,z in ((-9,8),(-9,12),(-23,8),(-23,12),(12,-9),(22,-9),(-7,-9),(35,-9),(35,-13),(-38,0),(32,9)):
+        block((x,3.43,z),(2.4,.08,.7),frame,collider=None)
+        block((x,3.35,z),(2.2,.035,.54),fixture,collider=None)
+
     # Soft glow plates create the impression of illuminated fluorescent panels.
     # No realtime shadows: the late-1990s appearance stays inexpensive to render.
     for x in range(-27, 28, 7):
@@ -390,6 +395,11 @@ def build_hall_atmosphere():
     for x, y in ((-15.8, 1.9), (-15.0, 2.0), (-14.2, 1.7)):
         block((x, y, 2.73), (.55, .7, .025),
               color.rgb32(218, 216, 195), collider=None)
+
+    # Printed notices on the existing bulletin board, facing the corridor.
+    for x,y in ((-15.8,1.9),(-15.0,2.0),(-14.2,1.7)):
+        for dy in (-.12,-.04,.04,.12):
+            block((x,y+dy,2.71),(.34,.018,.008),frame,collider=None)
 
     # Low-profile baseboards on safe uninterrupted wall stretches.
     for x1, x2, z in ((-30, -24.1, 2.78),
@@ -454,5 +464,5 @@ def build(narrator):
     build_hall_atmosphere()
     build_refinements()
     furnish(block, finish_surface)
-    print(f'Smith Hall v0.11 Beta 1 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
+    print(f'Smith Hall v0.11 Beta 2 built: {len(doors)} doors, {len(GEOMETRY)} static pieces')
     return doors

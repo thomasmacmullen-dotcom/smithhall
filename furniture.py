@@ -16,7 +16,8 @@ def furnish(block, finish):
         block((x,.2,z),(.12,.4,.12),steel)
     def computer(x,z):
         block((x,.99,z-.17),(.46,.35,.38),beige)
-        block((x,1.02,z+.035),(.37,.25,.025),steel,collider=None)
+        block((x,1.02,z+.035),(.37,.25,.025),color.rgb32(28,48,43),collider=None)
+        block((x+.16,.86,z+.04),(.025,.018,.008),color.rgb32(90,160,85),collider=None)
         block((x,.85,z+.24),(.44,.04,.16),beige,collider=None)
         block((x+.58,1.04,z-.15),(.20,.46,.38),beige)
     def shelf(x,z):
@@ -52,6 +53,13 @@ def furnish(block, finish):
         for x in (32.8,37.2):
             chair(x,z)
     block((35,2.1,-15.8),(5,1.4,.08),beige,collider=None)
+    # Conference-room agenda and wall clock, decorative only.
+    block((35,.864,-9.1),(.22,.012,.30),color.rgb32(235,230,210),collider=None)
+    for dz in (-.08,0,.08):
+        block((35,.872,-9.1+dz),(.15,.004,.012),steel,collider=None)
+    block((38.5,2.65,-15.8),(.48,.48,.08),beige,collider=None)
+    block((38.5,2.73,-15.74),(.025,.16,.015),steel,collider=None)
+    block((38.56,2.65,-15.74),(.12,.025,.015),steel,collider=None)
     # Waiting bench and waste bins against uninterrupted hallway walls.
     block((-40,.45,-1.65),(2.1,.16,.65),wood)
     for x in (-40.8,-39.2):
